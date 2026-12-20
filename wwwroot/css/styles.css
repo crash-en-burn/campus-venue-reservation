@@ -208,6 +208,39 @@ body {
     color: var(--danger);
 }
 
+.checkbox-field {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.checkbox-field input {
+    width: 1.05rem;
+    height: 1.05rem;
+    accent-color: var(--primary);
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-available {
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.status-unavailable {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
 .form-actions {
     display: flex;
     flex-wrap: wrap;

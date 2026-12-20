@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="css/styles.css" />
     <script src="js/app.js" defer></script>
     <script src="js/organizations.js" defer></script>
+    <script src="js/venues.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -94,7 +95,61 @@
                 <h2>Venues</h2>
                 <p>Manage reservable rooms, halls, and their capacities.</p>
             </div>
-            <div class="placeholder-card">The Venue module will be added in Stage 3.</div>
+
+            <div class="module-layout">
+                <form id="venue-form" class="entity-form" novalidate>
+                    <h3 id="venue-form-title">Add Venue</h3>
+                    <input type="hidden" id="venue-id" />
+
+                    <div class="form-grid">
+                        <label class="form-field">
+                            <span>Name <strong class="required">*</strong></span>
+                            <input id="venue-name" type="text" maxlength="100" required />
+                        </label>
+
+                        <label class="form-field">
+                            <span>Location / Building</span>
+                            <input id="venue-location" type="text" maxlength="150" />
+                        </label>
+
+                        <label class="form-field">
+                            <span>Capacity <strong class="required">*</strong></span>
+                            <input id="venue-capacity" type="number" min="1" step="1" required />
+                        </label>
+
+                        <label class="checkbox-field">
+                            <input id="venue-available" type="checkbox" checked />
+                            <span>Available for booking</span>
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button id="venue-submit" class="button-primary" type="submit">Save Venue</button>
+                        <button id="venue-clear" class="button-secondary" type="button">Clear</button>
+                    </div>
+                </form>
+
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <h3>Venue List</h3>
+                        <span id="venue-count" class="count-badge">0</span>
+                    </div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Location</th>
+                                    <th>Capacity</th>
+                                    <th>Availability</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="venue-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <section id="bookings" class="tab-panel">
