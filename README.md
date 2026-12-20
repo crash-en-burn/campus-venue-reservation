@@ -4,7 +4,7 @@ A web app for reserving campus venues and requesting equipment for events. A stu
 
 The frontend is plain HTML, CSS, and JavaScript. The backend is an ASP.NET Core Web API on .NET 8, and the data is stored in a local SQLite file. There is no frontend build step and no separate database server to install.
 
-## How It Fits Together
+## System Architecture
 
 The browser loads the static files from `wwwroot` and calls the API with `fetch`. Controllers receive the requests, services handle validation and business rules, repositories run the SQL, and SQLite stores the data.
 
@@ -55,86 +55,6 @@ Program.cs     Startup, dependency registration, and static file hosting
 - Ask for confirmation before deleting a record.
 - Work on smaller screens as well as desktop.
 - Create the database and sample data automatically on the first run.
-
-## Database Schema
-
-```mermaid
-erDiagram
-    ORGANIZATION ||--o{ EVENT_BOOKING : creates
-    VENUE ||--o{ EVENT_BOOKING : hosts
-    EVENT_BOOKING ||--o{ EQUIPMENT_REQUEST : includes
-
-    ORGANIZATION {
-        INTEGER OrganizationId PK
-        TEXT Name UK
-        TEXT Adviser
-        TEXT ContactEmail
-        TEXT ContactNumber
-    }
-
-    VENUE {
-        INTEGER VenueId PK
-        TEXT Name UK
-        TEXT Location
-        INTEGER Capacity
-        BOOLEAN IsAvailable
-    }
-
-    EVENT_BOOKING {
-        INTEGER BookingId PK
-        INTEGER OrganizationId FK
-        INTEGER VenueId FK
-        TEXT EventTitle
-        TEXT EventDate
-        TEXT StartTime
-        TEXT EndTime
-        INTEGER ExpectedAttendees
-        TEXT Status
-    }
-
-    EQUIPMENT_REQUEST {
-        INTEGER RequestId PK
-        INTEGER BookingId FK
-        TEXT EquipmentName
-        INTEGER Quantity
-        TEXT Status
-    }
-```
-
-### Relationships and Constraints
-
-- One organization can have many event bookings.
-- One venue can have many event bookings.
-- One event booking can have many equipment requests.
-- `PRAGMA foreign_keys = ON` runs on every database connection.
-- Parent deletes use `ON DELETE RESTRICT`.
-- Organization and venue names are unique and case-insensitive.
-- Status values and positive numeric fields are protected by `CHECK` constraints.
-
-## API Endpoints
-
-Each entity follows the same REST pattern:
-
-| Entity | Base route |
-|---|---|
-| Organizations | `/api/organizations` |
-| Venues | `/api/venues` |
-| Event Bookings | `/api/bookings` |
-| Equipment Requests | `/api/equipment-requests` |
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/{entity}` | List records; optional `?search=text` |
-| GET | `/api/{entity}/{id}` | Get one record |
-| POST | `/api/{entity}` | Create a record |
-| PUT | `/api/{entity}/{id}` | Update a record |
-| DELETE | `/api/{entity}/{id}` | Delete a record |
-
-Errors use a JSON body such as:
-
-```json
-{ "message": "This venue still has event bookings. Delete or reassign those bookings first." }
-```
 
 ## Running It Locally
 
