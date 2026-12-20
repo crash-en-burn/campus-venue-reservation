@@ -8,6 +8,7 @@
     <script src="js/app.js" defer></script>
     <script src="js/organizations.js" defer></script>
     <script src="js/venues.js" defer></script>
+    <script src="js/bookings.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -157,7 +158,90 @@
                 <h2>Bookings</h2>
                 <p>Reserve a venue for an event and track its approval status.</p>
             </div>
-            <div class="placeholder-card">The Booking module will be added in Stage 4.</div>
+
+            <div class="module-layout">
+                <form id="booking-form" class="entity-form" novalidate>
+                    <h3 id="booking-form-title">Add Booking</h3>
+                    <input type="hidden" id="booking-id" />
+
+                    <div class="form-grid">
+                        <label class="form-field">
+                            <span>Organization <strong class="required">*</strong></span>
+                            <select id="booking-organization" required></select>
+                        </label>
+
+                        <label class="form-field">
+                            <span>Venue <strong class="required">*</strong></span>
+                            <select id="booking-venue" required></select>
+                            <small id="venue-capacity-hint" class="field-hint"></small>
+                        </label>
+
+                        <label class="form-field">
+                            <span>Event Title <strong class="required">*</strong></span>
+                            <input id="booking-title" type="text" maxlength="150" required />
+                        </label>
+
+                        <label class="form-field">
+                            <span>Event Date <strong class="required">*</strong></span>
+                            <input id="booking-date" type="date" required />
+                        </label>
+
+                        <label class="form-field">
+                            <span>Start Time <strong class="required">*</strong></span>
+                            <input id="booking-start" type="time" required />
+                        </label>
+
+                        <label class="form-field">
+                            <span>End Time <strong class="required">*</strong></span>
+                            <input id="booking-end" type="time" required />
+                        </label>
+
+                        <label class="form-field">
+                            <span>Expected Attendees <strong class="required">*</strong></span>
+                            <input id="booking-attendees" type="number" min="1" step="1" required />
+                        </label>
+
+                        <label class="form-field">
+                            <span>Status</span>
+                            <select id="booking-status">
+                                <option value="Pending">Pending</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Rejected">Rejected</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button id="booking-submit" class="button-primary" type="submit">Save Booking</button>
+                        <button id="booking-clear" class="button-secondary" type="button">Clear</button>
+                    </div>
+                </form>
+
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <h3>Booking List</h3>
+                        <span id="booking-count" class="count-badge">0</span>
+                    </div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Event</th>
+                                    <th>Organization</th>
+                                    <th>Venue</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Attendees</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="booking-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <section id="equipment" class="tab-panel">
