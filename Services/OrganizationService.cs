@@ -18,7 +18,7 @@ public sealed class OrganizationService
         _repository = repository;
     }
 
-    public IReadOnlyList<Organization> GetAll() => _repository.GetAll();
+    public IReadOnlyList<Organization> GetAll(string? search = null) => _repository.GetAll(search);
 
     public Organization GetById(int organizationId)
     {

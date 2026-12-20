@@ -23,7 +23,7 @@ public sealed class EquipmentRequestService
         _bookingRepository = bookingRepository;
     }
 
-    public IReadOnlyList<EquipmentRequest> GetAll() => _requestRepository.GetAll();
+    public IReadOnlyList<EquipmentRequest> GetAll(string? search = null) => _requestRepository.GetAll(search);
 
     public EquipmentRequest GetById(int requestId)
     {

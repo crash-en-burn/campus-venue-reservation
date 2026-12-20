@@ -19,13 +19,25 @@ public sealed class EquipmentRequestRepository
         INNER JOIN Venue v ON v.VenueId = b.VenueId
         """;
 
-    public IReadOnlyList<EquipmentRequest> GetAll()
+    public IReadOnlyList<EquipmentRequest> GetAll(string? search = null)
     {
         var requests = new List<EquipmentRequest>();
+        var term = search?.Trim() ?? string.Empty;
 
         using var connection = DatabaseHelper.GetConnection();
         using var command = connection.CreateCommand();
-        command.CommandText = $"{SelectRequests} ORDER BY b.EventDate, b.EventTitle, er.EquipmentName;";
+        command.CommandText = $"""
+            {SelectRequests}
+            WHERE $search = ''
+               OR er.EquipmentName LIKE $pattern
+               OR er.Status LIKE $pattern
+               OR b.EventTitle LIKE $pattern
+               OR v.Name LIKE $pattern
+               OR b.EventDate LIKE $pattern
+            ORDER BY b.EventDate, b.EventTitle, er.EquipmentName;
+            """;
+        command.Parameters.AddWithValue("$search", term);
+        command.Parameters.AddWithValue("$pattern", $"%{term}%");
 
         using var reader = command.ExecuteReader();
         while (reader.Read())

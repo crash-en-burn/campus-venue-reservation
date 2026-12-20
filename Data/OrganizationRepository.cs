@@ -5,17 +5,25 @@ namespace CampusVenueReservation.Data;
 
 public sealed class OrganizationRepository
 {
-    public IReadOnlyList<Organization> GetAll()
+    public IReadOnlyList<Organization> GetAll(string? search = null)
     {
         var organizations = new List<Organization>();
+        var term = search?.Trim() ?? string.Empty;
 
         using var connection = DatabaseHelper.GetConnection();
         using var command = connection.CreateCommand();
         command.CommandText = """
             SELECT OrganizationId, Name, Adviser, ContactEmail, ContactNumber
             FROM Organization
+            WHERE $search = ''
+               OR Name LIKE $pattern
+               OR Adviser LIKE $pattern
+               OR ContactEmail LIKE $pattern
+               OR ContactNumber LIKE $pattern
             ORDER BY Name COLLATE NOCASE;
             """;
+        command.Parameters.AddWithValue("$search", term);
+        command.Parameters.AddWithValue("$pattern", $"%{term}%");
 
         using var reader = command.ExecuteReader();
         while (reader.Read())
