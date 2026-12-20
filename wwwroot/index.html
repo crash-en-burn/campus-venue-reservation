@@ -9,6 +9,7 @@
     <script src="js/organizations.js" defer></script>
     <script src="js/venues.js" defer></script>
     <script src="js/bookings.js" defer></script>
+    <script src="js/equipment.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -249,7 +250,67 @@
                 <h2>Equipment Requests</h2>
                 <p>Request projectors, microphones, cables, and other event equipment.</p>
             </div>
-            <div class="placeholder-card">The Equipment Request module will be added in Stage 5.</div>
+
+            <div class="module-layout">
+                <form id="equipment-form" class="entity-form" novalidate>
+                    <h3 id="equipment-form-title">Add Equipment Request</h3>
+                    <input type="hidden" id="equipment-id" />
+
+                    <div class="form-grid">
+                        <label class="form-field">
+                            <span>Booking <strong class="required">*</strong></span>
+                            <select id="equipment-booking" required></select>
+                        </label>
+
+                        <label class="form-field">
+                            <span>Equipment Name <strong class="required">*</strong></span>
+                            <input id="equipment-name" type="text" maxlength="100" required />
+                        </label>
+
+                        <label class="form-field">
+                            <span>Quantity <strong class="required">*</strong></span>
+                            <input id="equipment-quantity" type="number" min="1" step="1" required />
+                        </label>
+
+                        <label class="form-field">
+                            <span>Status</span>
+                            <select id="equipment-status">
+                                <option value="Pending">Pending</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button id="equipment-submit" class="button-primary" type="submit">Save Request</button>
+                        <button id="equipment-clear" class="button-secondary" type="button">Clear</button>
+                    </div>
+                </form>
+
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <h3>Equipment Request List</h3>
+                        <span id="equipment-count" class="count-badge">0</span>
+                    </div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Booking</th>
+                                    <th>Venue</th>
+                                    <th>Event Date</th>
+                                    <th>Equipment</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="equipment-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </section>
     </main>
 
