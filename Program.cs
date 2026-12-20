@@ -1,4 +1,5 @@
 using CampusVenueReservation.Data;
+using CampusVenueReservation.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -6,6 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 // relying on the random development port.
 builder.WebHost.UseUrls("http://localhost:5000");
 builder.Services.AddControllers();
+builder.Services.AddScoped<OrganizationRepository>();
+builder.Services.AddScoped<OrganizationService>();
 
 var app = builder.Build();
 
