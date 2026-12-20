@@ -13,6 +13,8 @@ builder.Services.AddScoped<VenueRepository>();
 builder.Services.AddScoped<VenueService>();
 builder.Services.AddScoped<EventBookingRepository>();
 builder.Services.AddScoped<BookingService>();
+builder.Services.AddScoped<EquipmentRequestRepository>();
+builder.Services.AddScoped<EquipmentRequestService>();
 
 var app = builder.Build();
 
