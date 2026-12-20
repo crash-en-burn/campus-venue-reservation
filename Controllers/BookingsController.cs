@@ -1,13 +1,12 @@
 using CampusVenueReservation.Models;
 using CampusVenueReservation.Services;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.Sqlite;
 
 namespace CampusVenueReservation.Controllers;
 
 [ApiController]
 [Route("api/bookings")]
-public sealed class BookingsController : ControllerBase
+public sealed class BookingsController : ApiControllerBase
 {
     private readonly BookingService _bookingService;
     private readonly ILogger<BookingsController> _logger;
@@ -19,15 +18,15 @@ public sealed class BookingsController : ControllerBase
     }
 
     [HttpGet]
-    public IActionResult GetAll()
+    public IActionResult GetAll([FromQuery] string? search = null)
     {
         try
         {
-            return Ok(_bookingService.GetAll());
+            return Ok(_bookingService.GetAll(search));
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "load bookings");
+            return HandleError(ex, "load bookings", _logger);
         }
     }
 
@@ -40,7 +39,7 @@ public sealed class BookingsController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "load the booking");
+            return HandleError(ex, "load the booking", _logger);
         }
     }
 
@@ -54,7 +53,7 @@ public sealed class BookingsController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "create the booking");
+            return HandleError(ex, "create the booking", _logger);
         }
     }
 
@@ -68,7 +67,7 @@ public sealed class BookingsController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "update the booking");
+            return HandleError(ex, "update the booking", _logger);
         }
     }
 
@@ -82,34 +81,7 @@ public sealed class BookingsController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "delete the booking");
-        }
-    }
-
-    private IActionResult HandleError(Exception exception, string operation)
-    {
-        switch (exception)
-        {
-            case ValidationException:
-                return BadRequest(new { message = exception.Message });
-
-            case NotFoundException:
-                return NotFound(new { message = exception.Message });
-
-            case ConflictException:
-                return Conflict(new { message = exception.Message });
-
-            case SqliteException sqliteException when sqliteException.SqliteErrorCode == 19:
-                return Conflict(new
-                {
-                    message = "The booking could not be changed because related records still exist."
-                });
-
-            default:
-                _logger.LogError(exception, "Failed to {Operation}.", operation);
-                return StatusCode(
-                    StatusCodes.Status500InternalServerError,
-                    new { message = "Something went wrong while saving the booking. Please try again." });
+            return HandleError(ex, "delete the booking", _logger);
         }
     }
 }
