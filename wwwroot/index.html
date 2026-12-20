@@ -6,6 +6,7 @@
     <title>Campus Venue &amp; Event Reservation Portal</title>
     <link rel="stylesheet" href="css/styles.css" />
     <script src="js/app.js" defer></script>
+    <script src="js/organizations.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -31,7 +32,61 @@
                 <h2>Organizations</h2>
                 <p>Manage the student organizations that can reserve venues.</p>
             </div>
-            <div class="placeholder-card">The Organization module will be added in Stage 2.</div>
+
+            <div class="module-layout">
+                <form id="organization-form" class="entity-form" novalidate>
+                    <h3 id="organization-form-title">Add Organization</h3>
+                    <input type="hidden" id="organization-id" />
+
+                    <div class="form-grid">
+                        <label class="form-field">
+                            <span>Name <strong class="required">*</strong></span>
+                            <input id="organization-name" type="text" maxlength="100" autocomplete="organization" required />
+                        </label>
+
+                        <label class="form-field">
+                            <span>Adviser</span>
+                            <input id="organization-adviser" type="text" maxlength="100" />
+                        </label>
+
+                        <label class="form-field">
+                            <span>Contact Email</span>
+                            <input id="organization-email" type="email" maxlength="150" autocomplete="email" />
+                        </label>
+
+                        <label class="form-field">
+                            <span>Contact Number</span>
+                            <input id="organization-contact" type="tel" maxlength="30" autocomplete="tel" />
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button id="organization-submit" class="button-primary" type="submit">Save Organization</button>
+                        <button id="organization-clear" class="button-secondary" type="button">Clear</button>
+                    </div>
+                </form>
+
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <h3>Organization List</h3>
+                        <span id="organization-count" class="count-badge">0</span>
+                    </div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Adviser</th>
+                                    <th>Email</th>
+                                    <th>Contact</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="organization-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <section id="venues" class="tab-panel">

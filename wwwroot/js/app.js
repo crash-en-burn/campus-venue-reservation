@@ -27,5 +27,36 @@ function clearMessage() {
     messageArea.hidden = true;
 }
 
+// Centralizes JSON parsing and API error messages so every entity script behaves the same way.
+async function apiRequest(url, options = {}) {
+    const headers = { ...(options.headers || {}) };
+    if (options.body) {
+        headers["Content-Type"] = "application/json";
+    }
+
+    const response = await fetch(url, { ...options, headers });
+    if (response.status === 204) {
+        return null;
+    }
+
+    const text = await response.text();
+    let payload = null;
+    if (text) {
+        try {
+            payload = JSON.parse(text);
+        } catch {
+            payload = text;
+        }
+    }
+
+    if (!response.ok) {
+        const message = payload && typeof payload === "object" ? payload.message : payload;
+        throw new Error(message || `Request failed with status ${response.status}.`);
+    }
+
+    return payload;
+}
+
 window.showMessage = showMessage;
 window.clearMessage = clearMessage;
+window.apiRequest = apiRequest;
