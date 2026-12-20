@@ -9,6 +9,8 @@ builder.WebHost.UseUrls("http://localhost:5000");
 builder.Services.AddControllers();
 builder.Services.AddScoped<OrganizationRepository>();
 builder.Services.AddScoped<OrganizationService>();
+builder.Services.AddScoped<VenueRepository>();
+builder.Services.AddScoped<VenueService>();
 
 var app = builder.Build();
 
