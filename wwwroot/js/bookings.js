@@ -15,6 +15,7 @@
     const formTitle = document.getElementById("booking-form-title");
     const tableBody = document.getElementById("booking-table-body");
     const countBadge = document.getElementById("booking-count");
+    const searchInput = document.getElementById("booking-search");
 
     let organizations = [];
     let venues = [];
@@ -43,7 +44,9 @@
         tableBody.replaceChildren(createEmptyRow("Loading bookings...", 8));
 
         try {
-            const bookings = await apiRequest("/api/bookings");
+            const search = searchInput.value.trim();
+            const query = search ? `?search=${encodeURIComponent(search)}` : "";
+            const bookings = await apiRequest(`/api/bookings${query}`);
             renderBookings(bookings);
         } catch (error) {
             tableBody.replaceChildren(createEmptyRow("Could not load bookings.", 8));
@@ -56,7 +59,10 @@
         countBadge.textContent = bookings.length.toString();
 
         if (bookings.length === 0) {
-            tableBody.appendChild(createEmptyRow("No bookings yet. Add one using the form.", 8));
+            const message = searchInput.value.trim()
+                ? "No bookings match your search."
+                : "No bookings yet. Add one using the form.";
+            tableBody.appendChild(createEmptyRow(message, 8));
             return;
         }
 
@@ -252,6 +258,8 @@
         clearMessage();
         titleInput.focus();
     });
+
+    searchInput.addEventListener("input", debounce(loadBookings));
 
     function updateVenueCapacityHint() {
         const venueId = Number(venueSelect.value);

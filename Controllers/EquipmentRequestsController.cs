@@ -1,13 +1,12 @@
 using CampusVenueReservation.Models;
 using CampusVenueReservation.Services;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.Sqlite;
 
 namespace CampusVenueReservation.Controllers;
 
 [ApiController]
 [Route("api/equipment-requests")]
-public sealed class EquipmentRequestsController : ControllerBase
+public sealed class EquipmentRequestsController : ApiControllerBase
 {
     private readonly EquipmentRequestService _requestService;
     private readonly ILogger<EquipmentRequestsController> _logger;
@@ -21,15 +20,15 @@ public sealed class EquipmentRequestsController : ControllerBase
     }
 
     [HttpGet]
-    public IActionResult GetAll()
+    public IActionResult GetAll([FromQuery] string? search = null)
     {
         try
         {
-            return Ok(_requestService.GetAll());
+            return Ok(_requestService.GetAll(search));
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "load equipment requests");
+            return HandleError(ex, "load equipment requests", _logger);
         }
     }
 
@@ -42,7 +41,7 @@ public sealed class EquipmentRequestsController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "load the equipment request");
+            return HandleError(ex, "load the equipment request", _logger);
         }
     }
 
@@ -56,7 +55,7 @@ public sealed class EquipmentRequestsController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "create the equipment request");
+            return HandleError(ex, "create the equipment request", _logger);
         }
     }
 
@@ -70,7 +69,7 @@ public sealed class EquipmentRequestsController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "update the equipment request");
+            return HandleError(ex, "update the equipment request", _logger);
         }
     }
 
@@ -84,31 +83,7 @@ public sealed class EquipmentRequestsController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "delete the equipment request");
-        }
-    }
-
-    private IActionResult HandleError(Exception exception, string operation)
-    {
-        switch (exception)
-        {
-            case ValidationException:
-                return BadRequest(new { message = exception.Message });
-
-            case NotFoundException:
-                return NotFound(new { message = exception.Message });
-
-            case SqliteException sqliteException when sqliteException.SqliteErrorCode == 19:
-                return Conflict(new
-                {
-                    message = "The equipment request could not be changed because its booking no longer exists."
-                });
-
-            default:
-                _logger.LogError(exception, "Failed to {Operation}.", operation);
-                return StatusCode(
-                    StatusCodes.Status500InternalServerError,
-                    new { message = "Something went wrong while saving the equipment request. Please try again." });
+            return HandleError(ex, "delete the equipment request", _logger);
         }
     }
 }

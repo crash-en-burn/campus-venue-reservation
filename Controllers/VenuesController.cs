@@ -1,13 +1,12 @@
 using CampusVenueReservation.Models;
 using CampusVenueReservation.Services;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.Sqlite;
 
 namespace CampusVenueReservation.Controllers;
 
 [ApiController]
 [Route("api/venues")]
-public sealed class VenuesController : ControllerBase
+public sealed class VenuesController : ApiControllerBase
 {
     private readonly VenueService _venueService;
     private readonly ILogger<VenuesController> _logger;
@@ -19,15 +18,15 @@ public sealed class VenuesController : ControllerBase
     }
 
     [HttpGet]
-    public IActionResult GetAll()
+    public IActionResult GetAll([FromQuery] string? search = null)
     {
         try
         {
-            return Ok(_venueService.GetAll());
+            return Ok(_venueService.GetAll(search));
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "load venues");
+            return HandleError(ex, "load venues", _logger);
         }
     }
 
@@ -40,7 +39,7 @@ public sealed class VenuesController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "load the venue");
+            return HandleError(ex, "load the venue", _logger);
         }
     }
 
@@ -54,7 +53,7 @@ public sealed class VenuesController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "create the venue");
+            return HandleError(ex, "create the venue", _logger);
         }
     }
 
@@ -68,7 +67,7 @@ public sealed class VenuesController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "update the venue");
+            return HandleError(ex, "update the venue", _logger);
         }
     }
 
@@ -82,34 +81,7 @@ public sealed class VenuesController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "delete the venue");
-        }
-    }
-
-    private IActionResult HandleError(Exception exception, string operation)
-    {
-        switch (exception)
-        {
-            case ValidationException:
-                return BadRequest(new { message = exception.Message });
-
-            case NotFoundException:
-                return NotFound(new { message = exception.Message });
-
-            case ConflictException:
-                return Conflict(new { message = exception.Message });
-
-            case SqliteException sqliteException when sqliteException.SqliteErrorCode == 19:
-                return Conflict(new
-                {
-                    message = "The venue could not be changed because the name is already used or related records still exist."
-                });
-
-            default:
-                _logger.LogError(exception, "Failed to {Operation}.", operation);
-                return StatusCode(
-                    StatusCodes.Status500InternalServerError,
-                    new { message = "Something went wrong while saving the venue. Please try again." });
+            return HandleError(ex, "delete the venue", _logger);
         }
     }
 }

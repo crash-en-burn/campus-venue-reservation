@@ -34,7 +34,13 @@ async function apiRequest(url, options = {}) {
         headers["Content-Type"] = "application/json";
     }
 
-    const response = await fetch(url, { ...options, headers });
+    let response;
+    try {
+        response = await fetch(url, { ...options, headers });
+    } catch {
+        throw new Error("Could not reach the server. Make sure the application is running and try again.");
+    }
+
     if (response.status === 204) {
         return null;
     }
@@ -50,13 +56,56 @@ async function apiRequest(url, options = {}) {
     }
 
     if (!response.ok) {
-        const message = payload && typeof payload === "object" ? payload.message : payload;
-        throw new Error(message || `Request failed with status ${response.status}.`);
+        throw new Error(readErrorMessage(payload, response.status));
     }
 
     return payload;
 }
 
+function readErrorMessage(payload, status) {
+    if (payload && typeof payload === "object") {
+        if (payload.message) {
+            return payload.message;
+        }
+
+        if (payload.errors) {
+            const validationMessages = Object.values(payload.errors).flat();
+            if (validationMessages.length > 0) {
+                return validationMessages.join(" ");
+            }
+        }
+
+        if (payload.detail) {
+            return payload.detail;
+        }
+
+        if (payload.title) {
+            return payload.title;
+        }
+    }
+
+    if (typeof payload === "string" && payload.trim()) {
+        return payload;
+    }
+
+    return `Request failed with status ${status}.`;
+}
+
+// Prevents a quick typist from firing one database request per keystroke.
+function debounce(callback, delay = 300) {
+    let timerId;
+    return (...args) => {
+        clearTimeout(timerId);
+        timerId = setTimeout(() => callback(...args), delay);
+    };
+}
+
+window.addEventListener("unhandledrejection", (event) => {
+    showMessage(event.reason?.message || "An unexpected error occurred.");
+    event.preventDefault();
+});
+
 window.showMessage = showMessage;
 window.clearMessage = clearMessage;
 window.apiRequest = apiRequest;
+window.debounce = debounce;

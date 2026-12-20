@@ -22,13 +22,25 @@ public sealed class EventBookingRepository
         INNER JOIN Venue v ON v.VenueId = b.VenueId
         """;
 
-    public IReadOnlyList<EventBooking> GetAll()
+    public IReadOnlyList<EventBooking> GetAll(string? search = null)
     {
         var bookings = new List<EventBooking>();
+        var term = search?.Trim() ?? string.Empty;
 
         using var connection = DatabaseHelper.GetConnection();
         using var command = connection.CreateCommand();
-        command.CommandText = $"{SelectBookings} ORDER BY b.EventDate, b.StartTime;";
+        command.CommandText = $"""
+            {SelectBookings}
+            WHERE $search = ''
+               OR b.EventTitle LIKE $pattern
+               OR o.Name LIKE $pattern
+               OR v.Name LIKE $pattern
+               OR b.EventDate LIKE $pattern
+               OR b.Status LIKE $pattern
+            ORDER BY b.EventDate, b.StartTime;
+            """;
+        command.Parameters.AddWithValue("$search", term);
+        command.Parameters.AddWithValue("$pattern", $"%{term}%");
 
         using var reader = command.ExecuteReader();
         while (reader.Read())

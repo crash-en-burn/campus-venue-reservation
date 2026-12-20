@@ -15,7 +15,7 @@ public sealed class VenueService
         _repository = repository;
     }
 
-    public IReadOnlyList<Venue> GetAll() => _repository.GetAll();
+    public IReadOnlyList<Venue> GetAll(string? search = null) => _repository.GetAll(search);
 
     public Venue GetById(int venueId)
     {

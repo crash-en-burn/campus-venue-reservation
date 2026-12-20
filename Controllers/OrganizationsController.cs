@@ -1,13 +1,12 @@
 using CampusVenueReservation.Models;
 using CampusVenueReservation.Services;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.Sqlite;
 
 namespace CampusVenueReservation.Controllers;
 
 [ApiController]
 [Route("api/organizations")]
-public sealed class OrganizationsController : ControllerBase
+public sealed class OrganizationsController : ApiControllerBase
 {
     private readonly OrganizationService _organizationService;
     private readonly ILogger<OrganizationsController> _logger;
@@ -21,15 +20,15 @@ public sealed class OrganizationsController : ControllerBase
     }
 
     [HttpGet]
-    public IActionResult GetAll()
+    public IActionResult GetAll([FromQuery] string? search = null)
     {
         try
         {
-            return Ok(_organizationService.GetAll());
+            return Ok(_organizationService.GetAll(search));
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "load organizations");
+            return HandleError(ex, "load organizations", _logger);
         }
     }
 
@@ -42,7 +41,7 @@ public sealed class OrganizationsController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "load the organization");
+            return HandleError(ex, "load the organization", _logger);
         }
     }
 
@@ -56,7 +55,7 @@ public sealed class OrganizationsController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "create the organization");
+            return HandleError(ex, "create the organization", _logger);
         }
     }
 
@@ -70,7 +69,7 @@ public sealed class OrganizationsController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "update the organization");
+            return HandleError(ex, "update the organization", _logger);
         }
     }
 
@@ -84,34 +83,7 @@ public sealed class OrganizationsController : ControllerBase
         }
         catch (Exception ex)
         {
-            return HandleError(ex, "delete the organization");
-        }
-    }
-
-    private IActionResult HandleError(Exception exception, string operation)
-    {
-        switch (exception)
-        {
-            case ValidationException:
-                return BadRequest(new { message = exception.Message });
-
-            case NotFoundException:
-                return NotFound(new { message = exception.Message });
-
-            case ConflictException:
-                return Conflict(new { message = exception.Message });
-
-            case SqliteException sqliteException when sqliteException.SqliteErrorCode == 19:
-                return Conflict(new
-                {
-                    message = "The organization could not be changed because the name is already used or related records still exist."
-                });
-
-            default:
-                _logger.LogError(exception, "Failed to {Operation}.", operation);
-                return StatusCode(
-                    StatusCodes.Status500InternalServerError,
-                    new { message = "Something went wrong while saving the organization. Please try again." });
+            return HandleError(ex, "delete the organization", _logger);
         }
     }
 }

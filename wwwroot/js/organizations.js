@@ -10,12 +10,15 @@
     const formTitle = document.getElementById("organization-form-title");
     const tableBody = document.getElementById("organization-table-body");
     const countBadge = document.getElementById("organization-count");
+    const searchInput = document.getElementById("organization-search");
 
     async function loadOrganizations() {
         tableBody.replaceChildren(createEmptyRow("Loading organizations...", 5));
 
         try {
-            const organizations = await apiRequest("/api/organizations");
+            const search = searchInput.value.trim();
+            const query = search ? `?search=${encodeURIComponent(search)}` : "";
+            const organizations = await apiRequest(`/api/organizations${query}`);
             renderOrganizations(organizations);
         } catch (error) {
             tableBody.replaceChildren(createEmptyRow("Could not load organizations.", 5));
@@ -28,7 +31,10 @@
         countBadge.textContent = organizations.length.toString();
 
         if (organizations.length === 0) {
-            tableBody.appendChild(createEmptyRow("No organizations yet. Add one using the form.", 5));
+            const message = searchInput.value.trim()
+                ? "No organizations match your search."
+                : "No organizations yet. Add one using the form.";
+            tableBody.appendChild(createEmptyRow(message, 5));
             return;
         }
 
@@ -155,6 +161,8 @@
         clearMessage();
         nameInput.focus();
     });
+
+    searchInput.addEventListener("input", debounce(loadOrganizations));
 
     function appendCell(row, value) {
         const cell = document.createElement("td");

@@ -27,7 +27,7 @@ public sealed class BookingService
         _venueRepository = venueRepository;
     }
 
-    public IReadOnlyList<EventBooking> GetAll() => _bookingRepository.GetAll();
+    public IReadOnlyList<EventBooking> GetAll(string? search = null) => _bookingRepository.GetAll(search);
 
     public EventBooking GetById(int bookingId)
     {

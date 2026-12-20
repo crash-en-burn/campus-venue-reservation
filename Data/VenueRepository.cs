@@ -5,17 +5,23 @@ namespace CampusVenueReservation.Data;
 
 public sealed class VenueRepository
 {
-    public IReadOnlyList<Venue> GetAll()
+    public IReadOnlyList<Venue> GetAll(string? search = null)
     {
         var venues = new List<Venue>();
+        var term = search?.Trim() ?? string.Empty;
 
         using var connection = DatabaseHelper.GetConnection();
         using var command = connection.CreateCommand();
         command.CommandText = """
             SELECT VenueId, Name, Location, Capacity, IsAvailable
             FROM Venue
+            WHERE $search = ''
+               OR Name LIKE $pattern
+               OR Location LIKE $pattern
             ORDER BY Name COLLATE NOCASE;
             """;
+        command.Parameters.AddWithValue("$search", term);
+        command.Parameters.AddWithValue("$pattern", $"%{term}%");
 
         using var reader = command.ExecuteReader();
         while (reader.Read())
