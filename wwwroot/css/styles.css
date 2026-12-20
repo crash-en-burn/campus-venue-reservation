@@ -241,6 +241,32 @@ body {
     color: var(--danger);
 }
 
+.status-pending {
+    background: #fff7e6;
+    color: #9a5b00;
+}
+
+.status-approved {
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.status-rejected {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+.status-cancelled {
+    background: #eef2f6;
+    color: var(--muted);
+}
+
+.field-hint {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 400;
+}
+
 .form-actions {
     display: flex;
     flex-wrap: wrap;

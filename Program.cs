@@ -11,6 +11,8 @@ builder.Services.AddScoped<OrganizationRepository>();
 builder.Services.AddScoped<OrganizationService>();
 builder.Services.AddScoped<VenueRepository>();
 builder.Services.AddScoped<VenueService>();
+builder.Services.AddScoped<EventBookingRepository>();
+builder.Services.AddScoped<BookingService>();
 
 var app = builder.Build();
 
