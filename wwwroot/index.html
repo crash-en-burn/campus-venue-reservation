@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Campus Venue &amp; Event Reservation Portal</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div>
+            <p class="eyebrow">Student Organization Services</p>
+            <h1>Campus Venue &amp; Event Reservation Portal</h1>
+            <p class="tagline">Reserve campus venues for events and request the equipment you need.</p>
+        </div>
+    </header>
+
+    <nav class="tabs" aria-label="Main sections">
+        <button class="tab-button active" type="button" data-tab="organizations">Organizations</button>
+        <button class="tab-button" type="button" data-tab="venues">Venues</button>
+        <button class="tab-button" type="button" data-tab="bookings">Bookings</button>
+        <button class="tab-button" type="button" data-tab="equipment">Equipment Requests</button>
+    </nav>
+
+    <main class="page-content">
+        <div id="message-area" class="message-area" role="status" aria-live="polite" hidden></div>
+
+        <section id="organizations" class="tab-panel active">
+            <div class="panel-heading">
+                <h2>Organizations</h2>
+                <p>Manage the student organizations that can reserve venues.</p>
+            </div>
+            <div class="placeholder-card">The Organization module will be added in Stage 2.</div>
+        </section>
+
+        <section id="venues" class="tab-panel">
+            <div class="panel-heading">
+                <h2>Venues</h2>
+                <p>Manage reservable rooms, halls, and their capacities.</p>
+            </div>
+            <div class="placeholder-card">The Venue module will be added in Stage 3.</div>
+        </section>
+
+        <section id="bookings" class="tab-panel">
+            <div class="panel-heading">
+                <h2>Bookings</h2>
+                <p>Reserve a venue for an event and track its approval status.</p>
+            </div>
+            <div class="placeholder-card">The Booking module will be added in Stage 4.</div>
+        </section>
+
+        <section id="equipment" class="tab-panel">
+            <div class="panel-heading">
+                <h2>Equipment Requests</h2>
+                <p>Request projectors, microphones, cables, and other event equipment.</p>
+            </div>
+            <div class="placeholder-card">The Equipment Request module will be added in Stage 5.</div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <span>Campus Venue &amp; Event Reservation Portal</span>
+        <span>&copy; <span id="year"></span> Student Developers</span>
+    </footer>
+</body>
+</html>
