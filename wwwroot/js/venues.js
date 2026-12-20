@@ -10,12 +10,15 @@
     const formTitle = document.getElementById("venue-form-title");
     const tableBody = document.getElementById("venue-table-body");
     const countBadge = document.getElementById("venue-count");
+    const searchInput = document.getElementById("venue-search");
 
     async function loadVenues() {
         tableBody.replaceChildren(createEmptyRow("Loading venues...", 5));
 
         try {
-            const venues = await apiRequest("/api/venues");
+            const search = searchInput.value.trim();
+            const query = search ? `?search=${encodeURIComponent(search)}` : "";
+            const venues = await apiRequest(`/api/venues${query}`);
             renderVenues(venues);
         } catch (error) {
             tableBody.replaceChildren(createEmptyRow("Could not load venues.", 5));
@@ -28,7 +31,10 @@
         countBadge.textContent = venues.length.toString();
 
         if (venues.length === 0) {
-            tableBody.appendChild(createEmptyRow("No venues yet. Add one using the form.", 5));
+            const message = searchInput.value.trim()
+                ? "No venues match your search."
+                : "No venues yet. Add one using the form.";
+            tableBody.appendChild(createEmptyRow(message, 5));
             return;
         }
 
@@ -162,6 +168,8 @@
         clearMessage();
         nameInput.focus();
     });
+
+    searchInput.addEventListener("input", debounce(loadVenues));
 
     function appendCell(row, value) {
         const cell = document.createElement("td");

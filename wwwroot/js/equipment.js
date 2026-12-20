@@ -10,6 +10,7 @@
     const formTitle = document.getElementById("equipment-form-title");
     const tableBody = document.getElementById("equipment-table-body");
     const countBadge = document.getElementById("equipment-count");
+    const searchInput = document.getElementById("equipment-search");
 
     let bookings = [];
 
@@ -26,7 +27,9 @@
         tableBody.replaceChildren(createEmptyRow("Loading equipment requests...", 7));
 
         try {
-            const requests = await apiRequest("/api/equipment-requests");
+            const search = searchInput.value.trim();
+            const query = search ? `?search=${encodeURIComponent(search)}` : "";
+            const requests = await apiRequest(`/api/equipment-requests${query}`);
             renderRequests(requests);
         } catch (error) {
             tableBody.replaceChildren(createEmptyRow("Could not load equipment requests.", 7));
@@ -39,7 +42,10 @@
         countBadge.textContent = requests.length.toString();
 
         if (requests.length === 0) {
-            tableBody.appendChild(createEmptyRow("No equipment requests yet. Add one using the form.", 7));
+            const message = searchInput.value.trim()
+                ? "No equipment requests match your search."
+                : "No equipment requests yet. Add one using the form.";
+            tableBody.appendChild(createEmptyRow(message, 7));
             return;
         }
 
@@ -181,6 +187,8 @@
         clearMessage();
         nameInput.focus();
     });
+
+    searchInput.addEventListener("input", debounce(loadRequests));
 
     function fillBookingSelect() {
         const currentValue = bookingSelect.value;
